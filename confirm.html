@@ -64,7 +64,7 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
 <div class="wrap" id="app"><div class="msg">讀取中…</div></div>
 <script>
   const GAS_URL = "https://script.google.com/macros/s/AKfycbz6wgk6T8ypEI1pW5ih7M3Bom54Tu7unv-sc_ldFtPSBWw4yAbahs70GErKGpsRqcG3/exec";
-  const APP_VERSION = "v1.0.4"; // v1.0.4：包車顯示用車時數／超時和行程內容； v1.0.3：標題列文字上下置中、冷啟動提示＋讀取自動重試； // v1.0.2：X3版型； // v1.0.1：沒填聯絡窗口時寫「客服電話：」
+  const APP_VERSION = "v1.0.5"; // v1.0.5：「已確認」「確認無誤」前面的綠色勾勾改成 ✓(不用綠色)。舊 v1.0.4：包車顯示用車時數／超時和行程內容； v1.0.3：標題列文字上下置中、冷啟動提示＋讀取自動重試； // v1.0.2：X3版型； // v1.0.1：沒填聯絡窗口時寫「客服電話：」
   const k = new URLSearchParams(location.search).get("k") || "";
   const app = document.getElementById("app");
   const esc = s => String(s == null ? "" : s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
@@ -120,14 +120,14 @@ function done(){busy--;if(busy<=0){busy=0;clearTimeout(tm);tm=null;hide();}}};})
     }).join("");
     const anyUpdated = trips.some(o => o.updated && !o.cancelled);
     let stateHtml = "";
-    if (data.status === "已確認" && !anyUpdated) stateHtml = `<div class="box state"><b>✅ 已確認，謝謝您！</b><span>確認時間 ${esc(data.confirmedAt)}<br>行程若有異動，這個頁面會自動更新</span></div>`;
+    if (data.status === "已確認" && !anyUpdated) stateHtml = `<div class="box state"><b>✓ 已確認，謝謝您！</b><span>確認時間 ${esc(data.confirmedAt)}<br>行程若有異動，這個頁面會自動更新</span></div>`;
     else if (data.status === "已確認" && anyUpdated) stateHtml = `<div class="box state chg"><b>行程有更新</b><span>標「已更新」的車趟內容有變動，請再確認一次</span></div>`;
     else if (data.status === "要修改") stateHtml = `<div class="box state chg"><b>已收到您的修改需求</b><span>${esc(data.changedAt)}「${esc(data.changeNote)}」<br>窗口會盡快與您聯繫，修改完成後請再確認一次</span></div>`;
     const showBtns = !(data.status === "已確認" && !anyUpdated);
     const btns = showBtns ? (showChange
       ? `<div class="box"><b style="color:var(--p)">請寫要修改的內容</b><textarea id="note" rows="4" placeholder="例如：12/03 15:05 那趟改成 15:30"></textarea></div>
          <button class="btn p" id="sendChg">送出修改需求</button><button class="btn o" id="back">返回</button>`
-      : `<button class="btn p" id="ok">✅ 確認無誤</button><button class="btn o" id="chg">✏️ 需要修改</button>`) : "";
+      : `<button class="btn p" id="ok">✓ 確認無誤</button><button class="btn o" id="chg">✏️ 需要修改</button>`) : "";
     app.innerHTML = head() + stateHtml + `<div class="box sum" style="margin-bottom:14px"><b>共${live.length}趟　合計 ${money(total)}</b>${payRows}</div>` + tripsHtml + btns + '<div class="err" id="err"></div>' + foot();
     const on = (id, fn) => { const el = document.getElementById(id); if (el) el.onclick = fn; };
     on("ok", () => submit("confirm", ""));
